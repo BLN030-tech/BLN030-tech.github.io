@@ -384,7 +384,7 @@
   </section>
 
   <footer data-zone>
-    <span class="b" data-tag="span">© <span id="yr"></span> ceymi.de · made in Berlin · v11</span>
+    <span class="b" data-tag="span">© <span id="yr"></span> ceymi.de · made in Berlin · v12</span>
     <button id="rebuild" class="b" data-tag="button">↻ Seite neu bauen</button>
   </footer>
 </div>
@@ -778,6 +778,27 @@
     while (ep === epoch && !fn() && Date.now() - t0 < max) await wait(150);
   }
   const jobsOf = els => jobs.filter(j => els.includes(j.el));
+  // Bereich abarbeiten; liegt noch Arbeit außerhalb vom Bild, wird hingescrollt
+  async function work(els, ep, doneFn, lateToo) {
+    const t0 = Date.now();
+    let idleSince = 0;
+    while (ep === epoch && !doneFn() && Date.now() - t0 < 30000) {
+      await wait(150);
+      const mine = jobsOf(els);
+      const busy = mine.some(j => j.state === 'taken');
+      const open = mine.filter(j => j.state === 'open' && (lateToo || !j.late) && (j.type === 'draw' || j.el._drawn));
+      if (busy || !open.length) { idleSince = 0; continue; }
+      const vis = open.some(j => { const r = (j.node || j.el).getBoundingClientRect(); return r.bottom > 24 && r.top < innerHeight - 70; });
+      if (vis) { idleSince = 0; continue; }
+      if (!idleSince) { idleSince = Date.now(); continue; }
+      if (Date.now() - idleSince < 300) continue;
+      const r = (open[0].node || open[0].el).getBoundingClientRect();
+      setHud('Touring');
+      await smoothScroll(scrollY + r.top - innerHeight * 0.22, ep, 0.8);
+      setHud(lateToo ? 'Polishing' : 'Building');
+      idleSince = 0;
+    }
+  }
   const stageDone = els => jobsOf(els).every(j => j.late || j.state === 'done');
   const allDone = els => jobsOf(els).every(j => j.state === 'done');
   function targetY(s) {
@@ -884,7 +905,7 @@
       if (ep !== epoch) return;
       setHud('Building');
       await activate(STAGES[s], ep);
-      await waitUntil(() => stageDone(STAGES[s]), ep);
+      await work(STAGES[s], ep, () => stageDone(STAGES[s]), false);
       await wait(150);
     }
 
@@ -894,7 +915,7 @@
       if (ep !== epoch) return;
       if (allDone(STAGES[s])) continue;
       setHud('Touring'); await smoothScroll(targetY(s), ep, 1.1);
-      setHud('Polishing'); await waitUntil(() => allDone(STAGES[s]), ep);
+      setHud('Polishing'); await work(STAGES[s], ep, () => allDone(STAGES[s]), true);
       await wait(100);
     }
     setHud('Touring');
@@ -936,7 +957,7 @@
     dbg.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:rgba(0,0,0,.85);color:#00f5d4;font:11px/1.4 ui-monospace,monospace;padding:10px;border-radius:8px;white-space:pre-wrap;pointer-events:none';
     const log = t => { dbg.textContent += t + '\n'; };
     document.body.appendChild(dbg);
-    log('version v11 · agents ' + N_AGENTS + ' · reduce motion (Einstellung): ' + reduceSetting + ' · Show läuft trotzdem');
+    log('version v12 · agents ' + N_AGENTS + ' · reduce motion (Einstellung): ' + reduceSetting + ' · Show läuft trotzdem');
     log('viewport ' + innerWidth + 'x' + innerHeight + ' · ' + navigator.userAgent);
     addEventListener('error', e => log('ERROR ' + e.message + ' @' + e.lineno));
     addEventListener('unhandledrejection', e => log('PROMISE ' + (e.reason && e.reason.message || e.reason)));
