@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ceymi.de · lab</title>
+<meta name="description" content="Cloud, Identity und Beats aus Berlin.">
+<meta name="theme-color" content="#07070b">
+<link rel="canonical" href="https://ceymi.de/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ceymi.de/">
+<meta property="og:title" content="ceymi.de · Cloud, Identity &amp; Beats.">
+<meta property="og:description" content="Admin by day, producer by night. Cloud, Identity und Beats aus Berlin.">
+<meta property="og:image" content="https://ceymi.de/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ceymi.de/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307070b'/><path d='M8 20v-8M13 22V10M18 19v-6M23 21V11' stroke='%2300f5d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+<style>
+  :root {
+    --bg: #07070b;
+    --panel: rgba(255,255,255,0.04);
+    --line: rgba(255,255,255,0.08);
+    --text: #ecebf3;
+    --muted: #8a8899;
+    --c1: #00f5d4;
+    --c2: #9b5de5;
+    --c3: #f15bb5;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  canvas#bg { position: fixed; inset: 0; z-index: 0; }
+  .glow {
+    position: fixed; z-index: 0; pointer-events: none;
+    width: 60vw; height: 60vw; border-radius: 50%;
+    filter: blur(120px); opacity: .22;
+  }
+  .glow.a { background: var(--c2); top: -20vw; left: -15vw; animation: drift 18s ease-in-out infinite alternate; }
+  .glow.b { background: var(--c1); bottom: -25vw; right: -20vw; animation: drift 22s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(8vw, 6vw) scale(1.1); } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 0; font-family: var(--mono); font-size: 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; letter-spacing: .5px; }
+  .eq { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+  .eq i { width: 3px; background: var(--c1); border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; background: var(--c2); }
+  .eq i:nth-child(3) { animation-delay: -.6s; background: var(--c3); }
+  .eq i:nth-child(4) { animation-delay: -.15s; }
+  @keyframes eq { 0%,100% { height: 4px; } 50% { height: 18px; } }
+  nav .links a { color: var(--muted); text-decoration: none; margin-left: 22px; transition: color .2s; }
+  nav .links a:hover { color: var(--c1); }
+
+  header.hero { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 40px 0 80px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; margin-bottom: 28px;
+    background: var(--panel); backdrop-filter: blur(8px);
+  }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 0 rgba(0,245,212,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(0,245,212,0); } 100% { box-shadow: 0 0 0 0 rgba(0,245,212,0); } }
+  h1 {
+    font-size: clamp(44px, 8vw, 96px); line-height: 1; font-weight: 800; letter-spacing: -2px;
+  }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c1));
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: flow 8s linear infinite;
+  }
+  @keyframes flow { to { background-position: 300% 0; } }
+  .typed { font-family: var(--mono); color: var(--muted); font-size: clamp(16px, 2.2vw, 20px); margin-top: 26px; min-height: 1.6em; }
+  .typed .cur { display: inline-block; width: 10px; height: 1.1em; background: var(--c1); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .cta { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--mono); font-size: 14px; text-decoration: none; color: var(--bg);
+    background: var(--c1); padding: 12px 22px; border-radius: 10px; font-weight: 600;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px var(--c1); }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--c2); box-shadow: 0 10px 30px -12px var(--c2); }
+
+  section { padding: 70px 0; }
+  .label { font-family: var(--mono); font-size: 13px; color: var(--c1); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -1px; margin-bottom: 36px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card {
+    position: relative; padding: 26px; border-radius: 16px;
+    background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px);
+    transition: transform .3s, border-color .3s;
+    overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(0,245,212,.5), transparent 40%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card:hover::before { opacity: 1; }
+  .icon { font-family: var(--mono); font-size: 22px; margin-bottom: 14px; }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+
+  .terminal {
+    border-radius: 16px; border: 1px solid var(--line); background: rgba(10,10,16,.8);
+    backdrop-filter: blur(10px); overflow: hidden; font-family: var(--mono); font-size: 14px;
+  }
+  .terminal .bar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .terminal .bar span { width: 11px; height: 11px; border-radius: 50%; }
+  .terminal .bar .t { margin-left: auto; color: var(--muted); font-size: 12px; width: auto; height: auto; }
+  .terminal pre { padding: 22px; color: var(--text); white-space: pre-wrap; line-height: 1.8; }
+  .terminal .body { padding: 22px; max-height: 440px; overflow-y: auto; cursor: text; }
+  .terminal .body pre { padding: 0; }
+  .terminal .out { white-space: pre-wrap; line-height: 1.8; }
+  .terminal .line { display: flex; align-items: center; gap: 8px; line-height: 1.8; }
+  .terminal input {
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
+    color: var(--text); font: inherit; caret-color: var(--c1);
+  }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 14px; font-family: var(--mono); }
+  .hint kbd { border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+  .terminal.playing { border-color: rgba(241,91,181,.5); box-shadow: 0 0 40px -10px var(--c3); }
+  .ok { color: var(--c1); } .warn { color: #fee440; } .dim { color: var(--muted); } .pk { color: var(--c3); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; margin-top: 18px; }
+  .stat { padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+  .stat b { display: block; font-size: 28px; font-family: var(--mono); }
+  .stat span { color: var(--muted); font-size: 13px; }
+
+  footer { padding: 50px 0 60px; border-top: 1px solid var(--line); margin-top: 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  footer a { color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 600px) { nav .links a { margin-left: 14px; } .terminal { font-size: 13px; } .terminal .body { max-height: 380px; padding: 16px; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="glow a"></div>
+<div class="glow b"></div>
+
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#"><span class="eq"><i></i><i></i><i></i><i></i></span>ceymi.de</a>
+    <div class="links"><a href="#about">about</a><a href="#lab">lab</a><a href="#status">status</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="tag"><span class="pulse"></span>Berlin · online seit Dez 2026</div>
+    <h1>Cloud, Identity<br><span class="grad">&amp; Beats.</span></h1>
+    <div class="typed"><span id="typed"></span><span class="cur"></span></div>
+    <div class="cta">
+      <a class="btn" href="#lab">Ins Lab</a>
+      <a class="btn ghost" href="mailto:tari@ceymi.de">Kontakt</a>
+    </div>
+  </header>
+
+  <section id="about" class="reveal">
+    <div class="label">// about</div>
+    <h2>Zwischen Admin Center und Ableton.</h2>
+    <div class="grid">
+      <div class="card"><div class="icon" style="color:var(--c1)">&lt;/&gt;</div><h3>Identity &amp; Access</h3><p>Wer darf was, wann und von wo. Entra ID, Conditional Access und alles, was Zugriffe sicher macht.</p></div>
+      <div class="card"><div class="icon" style="color:var(--c2)">☁</div><h3>Cloud Workplace</h3><p>Microsoft 365, Automatisierung und moderne Arbeitsplätze, die einfach funktionieren.</p></div>
+      <div class="card"><div class="icon" style="color:var(--c3)">♫</div><h3>Techno</h3><p>Nach Feierabend: Kicks, Hi-Hats und lange Nächte in der DAW. 130 BPM aufwärts.</p></div>
+    </div>
+  </section>
+
+  <section id="lab" class="reveal">
+    <div class="label">// lab</div>
+    <h2>Woran gerade gebaut wird.</h2>
+    <div class="terminal">
+      <div class="bar"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span><span class="t">~/lab · interaktiv</span></div>
+<div class="body" id="term">
+<pre class="out" id="out"><span class="dim">$</span> lab status --all
+<span class="ok">✔</span> domain       ceymi.de verbunden
+<span class="ok">✔</span> mail         SPF · DKIM · DMARC aktiv
+<span class="ok">✔</span> hosting      GitHub Pages + HTTPS
+<span class="ok">✔</span> tenant       lab.ceymi.de verifiziert
+<span class="warn">◐</span> zertifikat   SC-300 in Arbeit
+<span class="pk">♪</span> studio       neuer Track im Entstehen
+
+<span class="dim">Tipp: </span><span class="ok">help</span><span class="dim"> eingeben, um mehr zu sehen.</span>
+</pre>
+<div class="line"><span class="dim">$</span><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal-Befehl eingeben"></div>
+</div>
+    </div>
+    <div class="hint">Probier mal <kbd>help</kbd>, <kbd>skills</kbd> oder <kbd>play</kbd>. Mit <kbd>↑</kbd> holst du alte Befehle zurück.</div>
+  </section>
+
+  <section id="status" class="reveal">
+    <div class="label">// status</div>
+    <h2>Live aus dem Lab.</h2>
+    <div class="stats">
+      <div class="stat"><b id="bpm" style="color:var(--c3)">132</b><span>BPM gerade</span></div>
+      <div class="stat"><b id="up" style="color:var(--c1)">0s</b><span>auf dieser Seite</span></div>
+      <div class="stat"><b id="clock" style="color:var(--c2)">--:--</b><span>Uhrzeit in Berlin</span></div>
+      <div class="stat"><b>0</b><span>Frameworks, gebaut mit Claude</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© <span id="yr"></span> ceymi.de</span>
+    <span>made in Berlin · hosted on GitHub Pages</span>
+  </footer>
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lines = ['> whoami', '> admin by day, producer by night', '> willkommen im lab'];
+  const el = document.getElementById('typed');
+  let li = 0, ci = 0, del = false;
+  function type() {
+    const w = lines[li];
+    el.textContent = w.slice(0, ci);
+    if (!del && ci < w.length) { ci++; setTimeout(type, 55); }
+    else if (!del) { del = true; setTimeout(type, 1600); }
+    else if (ci > 0) { ci--; setTimeout(type, 25); }
+    else { del = false; li = (li + 1) % lines.length; setTimeout(type, 300); }
+  }
+  if (reduce) el.textContent = lines[1]; else type();
+
+  const c = document.getElementById('bg'), x = c.getContext('2d');
+  let W, H, t = 0;
+  function size() { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; }
+  size(); addEventListener('resize', size);
+  function draw() {
+    x.clearRect(0, 0, W, H);
+    const bars = 64, bw = W / bars;
+    const beat = Math.pow(Math.max(0, Math.sin(t * 0.115)), 12);
+    for (let i = 0; i < bars; i++) {
+      const n = Math.sin(i * 0.35 + t * 0.03) * 0.5 + Math.sin(i * 0.12 - t * 0.02) * 0.5;
+      const h = (0.08 + 0.12 * Math.abs(n) + 0.1 * beat) * H;
+      const g = x.createLinearGradient(0, H, 0, H - h);
+      g.addColorStop(0, 'rgba(155,93,229,0.18)');
+      g.addColorStop(1, 'rgba(0,245,212,0.02)');
+      x.fillStyle = g;
+      x.fillRect(i * bw + bw * 0.2, H - h, bw * 0.6, h);
+    }
+    x.strokeStyle = 'rgba(255,255,255,0.025)';
+    x.lineWidth = 1;
+    const step = 60 * devicePixelRatio;
+    for (let gx = (t % 60) * devicePixelRatio; gx < W; gx += step) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+    t++;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(s => io.observe(s));
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // ---------- interaktives Terminal ----------
+  const out = document.getElementById('out');
+  const cmd = document.getElementById('cmd');
+  const term = document.getElementById('term');
+  const box = term.closest('.terminal');
+  const hist = []; let hi = 0;
+
+  function print(text, cls) {
+    const span = document.createElement('span');
+    if (cls) span.className = cls;
+    span.textContent = text + '\n';
+    out.appendChild(span);
+  }
+  function echo(c) {
+    const p = document.createElement('span'); p.className = 'dim'; p.textContent = '$ ';
+    out.appendChild(p); out.appendChild(document.createTextNode(c + '\n'));
+  }
+
+  // kleiner Beat mit Web Audio, Kick + Hi-Hat, 132 BPM
+  let ac = null, beatTimer = null, nextT = 0, step16 = 0;
+  const BPM = 132;
+  function kick(t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.36);
+  }
+  function hat(t, v) {
+    const len = ac.sampleRate * 0.05, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = 'highpass'; f.frequency.value = 8000;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    src.connect(f).connect(g).connect(ac.destination); src.start(t);
+  }
+  function schedule() {
+    const s16 = 60 / BPM / 4;
+    while (nextT < ac.currentTime + 0.1) {
+      if (step16 % 4 === 0) kick(nextT);
+      if (step16 % 4 === 2) hat(nextT, 0.25);
+      else if (step16 % 2 === 1) hat(nextT, 0.06);
+      nextT += s16; step16 = (step16 + 1) % 16;
+    }
+  }
+  function play() {
+    if (beatTimer) return 'Läuft schon. Mit "stop" anhalten.';
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume(); nextT = ac.currentTime + 0.05; step16 = 0;
+    beatTimer = setInterval(schedule, 25);
+    box.classList.add('playing');
+    return '♪ ' + BPM + ' BPM, Kick auf jede Viertel. Lautstärke checken. "stop" zum Anhalten.';
+  }
+  function stop() {
+    if (!beatTimer) return 'Es läuft gerade nichts.';
+    clearInterval(beatTimer); beatTimer = null; box.classList.remove('playing');
+    return '■ Beat gestoppt.';
+  }
+
+  const commands = {
+    help: () => [
+      'Verfügbare Befehle',
+      '  whoami     wer hier baut',
+      '  skills     Tech-Stack',
+      '  lab        woran gerade gearbeitet wird',
+      '  status     Systemstatus',
+      '  play       startet einen Beat (Ton an)',
+      '  stop       stoppt den Beat',
+      '  contact    Kontakt',
+      '  date       Uhrzeit in Berlin',
+      '  clear      Terminal leeren'
+    ].join('\n'),
+    whoami: () => 'Admin by day, producer by night.\nM365 Consultant in Berlin, Schwerpunkt Identity & Access.\nAbends in Ableton, 130 BPM aufwärts.',
+    skills: () => [
+      'identity   Entra ID · Conditional Access · MFA · Hybrid Identity',
+      'workplace  Microsoft 365 · Exchange Online · Intune · Teams',
+      'devices    Windows · macOS · iOS · Android über Intune',
+      'scripting  PowerShell · Microsoft Graph',
+      'security   SPF · DKIM · DMARC · Mail-Gateways',
+      'studio     Ableton Live · Techno · Synthesia (Klavier)'
+    ].join('\n'),
+    lab: () => '→ SC-300 Vorbereitung (Identity and Access Administrator)\n→ eigener Entra-Tenant unter lab.ceymi.de\n→ diese Seite, Stück für Stück\n→ neuer Track im Studio',
+    status: () => 'domain ok · mail ok · https ok · tenant ok · sc-300 in arbeit · vibes 132 BPM',
+    play, stop,
+    contact: () => { setTimeout(() => location.href = 'mailto:tari@ceymi.de', 400); return 'Öffne Mail an tari@ceymi.de …'; },
+    date: () => new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'full', timeStyle: 'short' }),
+    clear: () => { out.textContent = ''; return null; },
+    ls: () => 'about/  lab/  status/  secret.txt',
+    'cat secret.txt': () => 'Nice try. Hier gibt es keine Passwörter. 😉',
+    sudo: () => 'ceymi is not in the sudoers file. This incident will be reported.',
+    exit: () => 'Raus geht hier niemand. Der Club hat noch offen.',
+    techno: () => 'Unz unz unz. Probier mal "play".'
+  };
+
+  function run(raw) {
+    const c = raw.trim();
+    echo(c);
+    if (!c) return;
+    hist.push(c); hi = hist.length;
+    const key = c.toLowerCase();
+    let fn = commands[key] || commands[key.split(/\s+/)[0]];
+    if (key.startsWith('sudo')) fn = commands.sudo;
+    const res = fn ? fn() : 'command not found: ' + c + '\nTipp "help" eingeben.';
+    if (res !== null && res !== undefined) print(res, fn ? '' : 'pk');
+    term.scrollTop = term.scrollHeight;
+  }
+
+  cmd.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { run(cmd.value); cmd.value = ''; }
+    else if (e.key === 'ArrowUp' && hi > 0) { hi--; cmd.value = hist[hi]; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); cmd.value = hist[hi] || ''; e.preventDefault(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      const m = Object.keys(commands).filter(k => k.startsWith(cmd.value.toLowerCase()) && !k.includes(' '));
+      if (m.length === 1) cmd.value = m[0];
+    }
+  });
+  term.addEventListener('click', () => { if (!getSelection().toString()) cmd.focus(); });
+
+  const start = Date.now();
+  function tick() {
+    const s = Math.floor((Date.now() - start) / 1000);
+    document.getElementById('up').textContent = s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+    document.getElementById('bpm').textContent = 128 + Math.round(Math.sin(Date.now() / 4000) * 4 + 4);
+  }
+  tick(); setInterval(tick, 1000);
+  document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
