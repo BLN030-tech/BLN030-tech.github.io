@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ceymi.de · lab</title>
+<meta name="description" content="Cloud, Identity und Beats aus Berlin.">
+<meta name="theme-color" content="#07070b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307070b'/><path d='M8 20v-8M13 22V10M18 19v-6M23 21V11' stroke='%2300f5d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+<style>
+  :root {
+    --bg: #07070b;
+    --panel: rgba(255,255,255,0.04);
+    --line: rgba(255,255,255,0.08);
+    --text: #ecebf3;
+    --muted: #8a8899;
+    --c1: #00f5d4;
+    --c2: #9b5de5;
+    --c3: #f15bb5;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  canvas#bg { position: fixed; inset: 0; z-index: 0; }
+  .glow {
+    position: fixed; z-index: 0; pointer-events: none;
+    width: 60vw; height: 60vw; border-radius: 50%;
+    filter: blur(120px); opacity: .22;
+  }
+  .glow.a { background: var(--c2); top: -20vw; left: -15vw; animation: drift 18s ease-in-out infinite alternate; }
+  .glow.b { background: var(--c1); bottom: -25vw; right: -20vw; animation: drift 22s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(8vw, 6vw) scale(1.1); } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 0; font-family: var(--mono); font-size: 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; letter-spacing: .5px; }
+  .eq { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+  .eq i { width: 3px; background: var(--c1); border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; background: var(--c2); }
+  .eq i:nth-child(3) { animation-delay: -.6s; background: var(--c3); }
+  .eq i:nth-child(4) { animation-delay: -.15s; }
+  @keyframes eq { 0%,100% { height: 4px; } 50% { height: 18px; } }
+  nav .links a { color: var(--muted); text-decoration: none; margin-left: 22px; transition: color .2s; }
+  nav .links a:hover { color: var(--c1); }
+
+  header.hero { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 40px 0 80px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; margin-bottom: 28px;
+    background: var(--panel); backdrop-filter: blur(8px);
+  }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 0 rgba(0,245,212,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(0,245,212,0); } 100% { box-shadow: 0 0 0 0 rgba(0,245,212,0); } }
+  h1 {
+    font-size: clamp(44px, 8vw, 96px); line-height: 1; font-weight: 800; letter-spacing: -2px;
+  }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c1));
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: flow 8s linear infinite;
+  }
+  @keyframes flow { to { background-position: 300% 0; } }
+  .typed { font-family: var(--mono); color: var(--muted); font-size: clamp(16px, 2.2vw, 20px); margin-top: 26px; min-height: 1.6em; }
+  .typed .cur { display: inline-block; width: 10px; height: 1.1em; background: var(--c1); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .cta { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--mono); font-size: 14px; text-decoration: none; color: var(--bg);
+    background: var(--c1); padding: 12px 22px; border-radius: 10px; font-weight: 600;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px var(--c1); }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--c2); box-shadow: 0 10px 30px -12px var(--c2); }
+
+  section { padding: 70px 0; }
+  .label { font-family: var(--mono); font-size: 13px; color: var(--c1); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -1px; margin-bottom: 36px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card {
+    position: relative; padding: 26px; border-radius: 16px;
+    background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px);
+    transition: transform .3s, border-color .3s;
+    overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(0,245,212,.5), transparent 40%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card:hover::before { opacity: 1; }
+  .icon { font-family: var(--mono); font-size: 22px; margin-bottom: 14px; }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+
+  .terminal {
+    border-radius: 16px; border: 1px solid var(--line); background: rgba(10,10,16,.8);
+    backdrop-filter: blur(10px); overflow: hidden; font-family: var(--mono); font-size: 14px;
+  }
+  .terminal .bar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .terminal .bar span { width: 11px; height: 11px; border-radius: 50%; }
+  .terminal .bar .t { margin-left: auto; color: var(--muted); font-size: 12px; width: auto; height: auto; }
+  .terminal pre { padding: 22px; color: var(--text); white-space: pre-wrap; line-height: 1.8; }
+  .ok { color: var(--c1); } .warn { color: #fee440; } .dim { color: var(--muted); } .pk { color: var(--c3); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; margin-top: 18px; }
+  .stat { padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+  .stat b { display: block; font-size: 28px; font-family: var(--mono); }
+  .stat span { color: var(--muted); font-size: 13px; }
+
+  footer { padding: 50px 0 60px; border-top: 1px solid var(--line); margin-top: 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  footer a { color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 600px) { nav .links a { margin-left: 14px; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="glow a"></div>
+<div class="glow b"></div>
+
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#"><span class="eq"><i></i><i></i><i></i><i></i></span>ceymi.de</a>
+    <div class="links"><a href="#about">about</a><a href="#lab">lab</a><a href="#status">status</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="tag"><span class="pulse"></span>Berlin · online seit heute</div>
+    <h1>Cloud, Identity<br><span class="grad">&amp; Beats.</span></h1>
+    <div class="typed"><span id="typed"></span><span class="cur"></span></div>
+    <div class="cta">
+      <a class="btn" href="#lab">Ins Lab</a>
+      <a class="btn ghost" href="mailto:tari@ceymi.de">Kontakt</a>
+    </div>
+  </header>
+
+  <section id="about" class="reveal">
+    <div class="label">// about</div>
+    <h2>Zwischen Admin Center und Ableton.</h2>
+    <div class="grid">
+      <div class="card"><div class="icon" style="color:var(--c1)">&lt;/&gt;</div><h3>Identity &amp; Access</h3><p>Wer darf was, wann und von wo. Entra ID, Conditional Access und alles, was Zugriffe sicher macht.</p></div>
+      <div class="card"><div class="icon" style="color:var(--c2)">☁</div><h3>Cloud Workplace</h3><p>Microsoft 365, Automatisierung und moderne Arbeitsplätze, die einfach funktionieren.</p></div>
+      <div class="card"><div class="icon" style="color:var(--c3)">♫</div><h3>Techno</h3><p>Nach Feierabend: Kicks, Hi-Hats und lange Nächte in der DAW. 130 BPM aufwärts.</p></div>
+    </div>
+  </section>
+
+  <section id="lab" class="reveal">
+    <div class="label">// lab</div>
+    <h2>Woran gerade gebaut wird.</h2>
+    <div class="terminal">
+      <div class="bar"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span><span class="t">~/lab</span></div>
+<pre><span class="dim">$</span> lab status --all
+<span class="ok">✔</span> domain       ceymi.de verbunden
+<span class="ok">✔</span> mail         SPF · DKIM · DMARC aktiv
+<span class="ok">✔</span> hosting      GitHub Pages + HTTPS
+<span class="ok">✔</span> tenant       lab.ceymi.de verifiziert
+<span class="warn">◐</span> zertifikat   SC-300 in Arbeit
+<span class="pk">♪</span> studio       neuer Track im Entstehen
+<span class="dim">$</span> <span id="cursor2" style="background:var(--c1);display:inline-block;width:9px;height:1.1em;vertical-align:text-bottom;animation:blink 1s steps(1) infinite"></span></pre>
+    </div>
+  </section>
+
+  <section id="status" class="reveal">
+    <div class="label">// status</div>
+    <h2>Live aus dem Lab.</h2>
+    <div class="stats">
+      <div class="stat"><b id="bpm" style="color:var(--c3)">132</b><span>BPM gerade</span></div>
+      <div class="stat"><b id="up" style="color:var(--c1)">0s</b><span>auf dieser Seite</span></div>
+      <div class="stat"><b id="clock" style="color:var(--c2)">--:--</b><span>Uhrzeit in Berlin</span></div>
+      <div class="stat"><b>100%</b><span>handgebaut mit KI</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© <span id="yr"></span> ceymi.de</span>
+    <span>made in Berlin · hosted on GitHub Pages</span>
+  </footer>
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lines = ['> whoami', '> admin by day, producer by night', '> willkommen im lab'];
+  const el = document.getElementById('typed');
+  let li = 0, ci = 0, del = false;
+  function type() {
+    const w = lines[li];
+    el.textContent = w.slice(0, ci);
+    if (!del && ci < w.length) { ci++; setTimeout(type, 55); }
+    else if (!del) { del = true; setTimeout(type, 1600); }
+    else if (ci > 0) { ci--; setTimeout(type, 25); }
+    else { del = false; li = (li + 1) % lines.length; setTimeout(type, 300); }
+  }
+  if (reduce) el.textContent = lines[1]; else type();
+
+  const c = document.getElementById('bg'), x = c.getContext('2d');
+  let W, H, t = 0;
+  function size() { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; }
+  size(); addEventListener('resize', size);
+  function draw() {
+    x.clearRect(0, 0, W, H);
+    const bars = 64, bw = W / bars;
+    const beat = Math.pow(Math.max(0, Math.sin(t * 0.115)), 12);
+    for (let i = 0; i < bars; i++) {
+      const n = Math.sin(i * 0.35 + t * 0.03) * 0.5 + Math.sin(i * 0.12 - t * 0.02) * 0.5;
+      const h = (0.08 + 0.12 * Math.abs(n) + 0.1 * beat) * H;
+      const g = x.createLinearGradient(0, H, 0, H - h);
+      g.addColorStop(0, 'rgba(155,93,229,0.18)');
+      g.addColorStop(1, 'rgba(0,245,212,0.02)');
+      x.fillStyle = g;
+      x.fillRect(i * bw + bw * 0.2, H - h, bw * 0.6, h);
+    }
+    x.strokeStyle = 'rgba(255,255,255,0.025)';
+    x.lineWidth = 1;
+    const step = 60 * devicePixelRatio;
+    for (let gx = (t % 60) * devicePixelRatio; gx < W; gx += step) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+    t++;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(s => io.observe(s));
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  const start = Date.now();
+  function tick() {
+    const s = Math.floor((Date.now() - start) / 1000);
+    document.getElementById('up').textContent = s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+    document.getElementById('bpm').textContent = 128 + Math.round(Math.sin(Date.now() / 4000) * 4 + 4);
+  }
+  tick(); setInterval(tick, 1000);
+  document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
