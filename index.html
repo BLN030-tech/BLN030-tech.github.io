@@ -301,12 +301,6 @@
     #hud .lay, #hud .dots { display: none; }
     #hud .bar { width: 90px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before { animation: none !important; transition: none !important; }
-    .js .b:not(.shell) { opacity: 1; transform: none; filter: none; }
-    .js .pc:not(.done) { clip-path: none; }
-    #agents, #frames, #hud, #pbar, #badge, #rtop, #rleft, #guide { display: none; }
-  }
 </style>
 </head>
 <body data-theme="hero">
@@ -390,13 +384,15 @@
   </section>
 
   <footer data-zone>
-    <span class="b" data-tag="span">© <span id="yr"></span> ceymi.de · made in Berlin · v10</span>
+    <span class="b" data-tag="span">© <span id="yr"></span> ceymi.de · made in Berlin · v11</span>
     <button id="rebuild" class="b" data-tag="button">↻ Seite neu bauen</button>
   </footer>
 </div>
 
 <script>
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Show-Seite: Animationen laufen bewusst auch bei "Bewegung reduzieren"
+  const reduceSetting = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = false;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -940,7 +936,7 @@
     dbg.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:rgba(0,0,0,.85);color:#00f5d4;font:11px/1.4 ui-monospace,monospace;padding:10px;border-radius:8px;white-space:pre-wrap;pointer-events:none';
     const log = t => { dbg.textContent += t + '\n'; };
     document.body.appendChild(dbg);
-    log('version v10 · agents ' + N_AGENTS + ' · reduce motion: ' + reduce);
+    log('version v11 · agents ' + N_AGENTS + ' · reduce motion (Einstellung): ' + reduceSetting + ' · Show läuft trotzdem');
     log('viewport ' + innerWidth + 'x' + innerHeight + ' · ' + navigator.userAgent);
     addEventListener('error', e => log('ERROR ' + e.message + ' @' + e.lineno));
     addEventListener('unhandledrejection', e => log('PROMISE ' + (e.reason && e.reason.message || e.reason)));
