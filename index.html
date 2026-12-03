@@ -35,13 +35,14 @@
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: var(--sans);
     line-height: 1.6;
     overflow-x: hidden;
+    overflow-x: clip;
     position: relative;
   }
 
@@ -53,15 +54,15 @@
     filter: blur(120px); opacity: .22;
     transition: background-color 1.4s ease;
   }
-  .glow.a { background-color: var(--c2); top: -20vw; left: -15vw; animation: drift 18s ease-in-out infinite alternate; }
-  .glow.b { background-color: var(--c1); bottom: -25vw; right: -20vw; animation: drift 22s ease-in-out infinite alternate-reverse; }
+  .glow.ga { background-color: var(--c2); top: -20vw; left: -15vw; animation: drift 18s ease-in-out infinite alternate; }
+  .glow.gb { background-color: var(--c1); bottom: -25vw; right: -20vw; animation: drift 22s ease-in-out infinite alternate-reverse; }
   @keyframes drift { to { transform: translate(8vw, 6vw) scale(1.1); } }
-  body[data-theme="about"]  .glow.a { background-color: var(--c3); }
-  body[data-theme="about"]  .glow.b { background-color: var(--c2); }
-  body[data-theme="lab"]    .glow.a { background-color: var(--c1); }
-  body[data-theme="lab"]    .glow.b { background-color: var(--wire); }
-  body[data-theme="status"] .glow.a { background-color: var(--c4); }
-  body[data-theme="status"] .glow.b { background-color: var(--c3); }
+  body[data-theme="about"]  .glow.ga { background-color: var(--c3); }
+  body[data-theme="about"]  .glow.gb { background-color: var(--c2); }
+  body[data-theme="lab"]    .glow.ga { background-color: var(--c1); }
+  body[data-theme="lab"]    .glow.gb { background-color: var(--wire); }
+  body[data-theme="status"] .glow.ga { background-color: var(--c4); }
+  body[data-theme="status"] .glow.gb { background-color: var(--c3); }
 
   #prog {
     position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
@@ -311,8 +312,8 @@
 <body data-theme="hero">
 <div id="prog"></div>
 <canvas id="bg"></canvas>
-<div class="glow a"></div>
-<div class="glow b"></div>
+<div class="glow ga"></div>
+<div class="glow gb"></div>
 <div id="frames"></div>
 <div id="agents" aria-hidden="true"></div>
 <div id="hud" aria-live="polite"><span class="dots"></span><span class="ag"></span><span class="lay"><span id="hudDone">0</span> / <span id="hudTotal">0</span> layers</span><span class="bar"><b></b></span><span class="pct" id="hudPct">0%</span><span class="st">Scanning page…</span></div>
@@ -453,11 +454,18 @@
 
   // ---------- Agentic Build: die Show ----------
   const $ = q => document.querySelector(q);
+  // Springen ohne Animation, funktioniert auch in älterem Safari
+  function jump(y) {
+    const h = document.documentElement, prev = h.style.scrollBehavior;
+    h.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    h.style.scrollBehavior = prev;
+  }
   const COLORS = ['#00f5d4', '#9b5de5', '#f15bb5', '#fee440', '#60a5fa', '#fb923c', '#34d399', '#f472b6', '#a78bfa', '#22d3ee', '#facc15', '#f87171'];
-  const N_AGENTS = innerWidth < 700 ? 36 : 72;
+  const N_AGENTS = innerWidth < 700 ? 14 : 24;
   const layer = $('#agents'), framesEl = $('#frames'), hud = $('#hud'), badge = $('#badge');
   const rtop = $('#rtop'), rleft = $('#rleft'), guide = $('#guide');
-  const ALL = [...document.querySelectorAll('.b')];
+  const ALL = [...document.querySelectorAll('.wrap .b')];
   const STAGES = [
     [...document.querySelectorAll('nav .b, .hero .b')],
     [...document.querySelectorAll('#about .b')],
@@ -494,8 +502,11 @@
   const ARROW = c => `<svg class="ar" width="16" height="16" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="${c}" stroke="#07070b" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const IBEAM = c => `<svg class="ib" width="12" height="18" viewBox="0 0 12 18"><path d="M2 1h3l1 1 1-1h3M6 2v14M2 17h3l1-1 1 1h3" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
   function place(w, x, y) { w.el.style.transitionDuration = '0ms'; w.el.style.transform = `translate(${x}px,${y}px)`; w.x = x; w.y = y; }
+  const EASES = ['cubic-bezier(.65,0,.25,1)', 'cubic-bezier(.3,.7,.4,1)', 'cubic-bezier(.5,0,.3,1.1)', 'cubic-bezier(.2,.6,.35,1)', 'cubic-bezier(.7,.1,.3,.95)'];
+  const rand = (a, b) => a + Math.random() * (b - a);
   function move(w, x, y, dur, linear) {
-    w.el.style.transitionTimingFunction = linear ? 'linear' : '';
+    if (!linear) dur = dur * w.sp * rand(0.75, 1.3);
+    w.el.style.transitionTimingFunction = linear ? 'linear' : EASES[Math.floor(Math.random() * EASES.length)];
     w.el.style.transitionDuration = dur + 'ms';
     w.el.style.transform = `translate(${x}px,${y}px)`;
     w.x = x; w.y = y;
@@ -506,7 +517,7 @@
     d.className = 'agent';
     d.innerHTML = ARROW(c) + IBEAM(c);
     layer.appendChild(d);
-    const w = { el: d, c, i, x: 0, y: 0 };
+    const w = { el: d, c, i, x: 0, y: 0, sp: 0.75 + Math.random() * 0.6, ty: 0.7 + Math.random() * 0.7 };
     place(w, -80, -80);
     return w;
   });
@@ -585,22 +596,23 @@
     }
   }
   function pick() {
-    const vh = innerHeight;
+    const vh = innerHeight, cand = [];
     for (const j of jobs) {
       if (j.state !== 'open') continue;
       if (j.late && !polish) continue;
       if (j.type === 'part' && !j.el._drawn) continue;
       const r = (j.node || j.el).getBoundingClientRect();
       if (r.bottom < 24 || r.top > vh - 70) continue;
-      return j;
+      cand.push(j);
+      if (cand.length >= 4) break;
     }
-    return null;
+    return cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
   }
 
   async function doDraw(w, j, ep) {
     const el = j.el;
     let r = el.getBoundingClientRect();
-    await move(w, r.left, r.top, 700);
+    await move(w, r.left, r.top, 480);
     if (ep !== epoch) return;
     await click(w);
     r = el.getBoundingClientRect();
@@ -608,7 +620,7 @@
     f.style.animation = 'none';
     f.dataset.tag = tagOf(el);
     el._frame = f;
-    const dur = Math.max(650, Math.min(500 + Math.hypot(r.width, r.height) * 0.6, 1300));
+    const dur = Math.max(450, Math.min(350 + Math.hypot(r.width, r.height) * 0.4, 850)) * w.sp * rand(0.8, 1.25);
     w.el.style.transitionDuration = '0ms';
     await new Promise(res => {
       const t0 = performance.now();
@@ -630,7 +642,7 @@
     el._drawn = true;
     el.classList.add('shell');
     j.state = 'done'; count();
-    await wait(200);
+    await wait(80);
   }
   async function typeInto(w, n, ep) {
     const text = n._text;
@@ -639,12 +651,14 @@
     n.textContent = ''; n.append(tv, car, rest);
     n.classList.add('done', 'fin');
     w.el.classList.add('typing');
-    const dur = Math.max(450, Math.min(text.length * 24, 1700)), step = dur / text.length;
+    const dur = Math.max(350, Math.min(text.length * 15, 1000)), step = dur / text.length;
     for (let i = 1; i <= text.length; i++) {
       if (ep !== epoch) return;
       tv.textContent = text.slice(0, i); rest.textContent = text.slice(i);
-      if (i % 3 === 1) { const r = car.getBoundingClientRect(); move(w, r.left - 5, r.top + r.height / 2 - 9, step * 3, true); }
-      await wait(step);
+      if (i % 3 === 1) { const r = car.getBoundingClientRect(); move(w, r.left - 5, r.top + r.height / 2 - 9, step * 3 * w.ty, true); }
+      let pause = step * w.ty * rand(0.4, 1.6);
+      if (text[i - 1] === ' ' && Math.random() < 0.25) pause += rand(60, 180);
+      await wait(pause);
     }
     n.textContent = text;
     w.el.classList.remove('typing');
@@ -652,7 +666,7 @@
   async function wipe(w, n, ep) {
     let r = n.getBoundingClientRect();
     const vertical = r.height > 90;
-    const dur = vertical ? Math.max(1000, Math.min(r.height * 6, 2000)) : Math.max(700, Math.min(r.width * 3, 1700));
+    const dur = (vertical ? Math.max(700, Math.min(r.height * 3.5, 1200)) : Math.max(450, Math.min(r.width * 1.8, 1000))) * w.sp * rand(0.85, 1.2);
     n.style.transition = `clip-path ${dur}ms linear, opacity .6s ease, filter .6s ease`;
     if (vertical) n.classList.add('v');
     n.classList.add('done');
@@ -663,7 +677,7 @@
     const n = j.node;
     let r = n.getBoundingClientRect();
     const sx = r.left + 2, sy = r.top + Math.min(r.height, 40) * 0.5;
-    await move(w, sx, sy, 650);
+    await move(w, sx, sy, 450);
     if (ep !== epoch) return;
     await click(w);
     const sel = mkBox('sel', n.getBoundingClientRect());
@@ -673,7 +687,7 @@
     if (ep !== epoch) return;
     j.state = 'done'; count();
     if (--j.el._left <= 0) finishEl(j.el);
-    await wait(200);
+    await wait(80);
   }
   function burstTarget(w) {
     const cx = innerWidth / 2, cy = innerHeight / 2;
@@ -693,8 +707,11 @@
   }
   async function loop(w, ep) {
     while (ep === epoch) {
+      await wait(rand(40, 380) * w.sp);
+      if (ep !== epoch) return;
       const j = pick();
       if (j) {
+        w.away = false;
         j.state = 'taken';
         if (j.type === 'draw') await doDraw(w, j, ep); else await doPart(w, j, ep);
         continue;
@@ -702,12 +719,24 @@
       if (w.exploding) {
         w.exploding = false;
         const [bx, by] = burstTarget(w);
-        await move(w, bx, by, 850 + Math.random() * 300);
+        await move(w, bx, by, 650 + Math.random() * 250);
         continue;
       }
-      const [tx, ty] = swarmTarget();
-      await move(w, tx, ty, 700 + Math.random() * 800);
+      if (!w.away) {
+        w.away = true;
+        const [ox, oy] = edgeOut(w);
+        await move(w, ox, oy, 700 + Math.random() * 300);
+      } else {
+        await wait(250);
+      }
     }
+  }
+  function edgeOut(w) {
+    const dl = w.x, dr = innerWidth - w.x, dt = w.y, db = innerHeight - w.y, m = Math.min(dl, dr, dt, db), o = 60;
+    if (m === dl) return [-o, w.y];
+    if (m === dr) return [innerWidth + o, w.y];
+    if (m === dt) return [w.x, -o];
+    return [w.x, innerHeight + o];
   }
   // Unordentlicher Wirbel statt Formation
   function swirlParams(R) {
@@ -765,12 +794,12 @@
       y = Math.max(0, Math.min(y, max));
       const d = y - y0;
       if (Math.abs(d) < 2) return res();
-      const dur = Math.max(900, Math.min(Math.abs(d) * 1.3, 2400)) * slow, t0 = performance.now();
+      const dur = Math.max(600, Math.min(Math.abs(d) * 0.8, 1500)) * slow, t0 = performance.now();
       function f(now) {
         if (ep !== epoch) return res();
         const p = Math.min(1, (now - t0) / dur);
         const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        scrollTo({ top: y0 + d * e, behavior: 'instant' });
+        jump(y0 + d * e);
         if (p < 1) requestAnimationFrame(f); else res();
       }
       requestAnimationFrame(f);
@@ -805,12 +834,12 @@
     markSeen();
   }
 
-  async function startShow() {
+  async function runShow() {
     if (running) { epoch++; cleanup(); }
     const ep = ++epoch;
     running = true; polish = false; jobs = []; doneCount = 0;
     resetAll();
-    scrollTo({ top: 0, behavior: 'instant' });
+    jump(0);
     await wait(60);
     buildRulers();
     document.body.classList.add('building');
@@ -828,9 +857,9 @@
     });
     await wait(40);
     // Reinfliegen: zufällige Startzeit und Dauer, Ziel ist die eigene Bahn
-    const flyEnd = 2100;
+    const flyEnd = 1550;
     workers.forEach(w => {
-      const delay = Math.random() * 900, dur = 800 + Math.random() * 400;
+      const delay = Math.random() * 500, dur = (650 + Math.random() * 250) / w.sp;
       setTimeout(() => {
         if (ep !== epoch) return;
         const [x, y] = swirlPos(w, cx, cy, 0, flyEnd / 1000);
@@ -841,25 +870,25 @@
     if (ep !== epoch) return;
 
     // 2. Kreisen, immer schneller, Rahmen erscheinen schon
-    await orbit(ep, cx, cy, 2800, flyEnd / 1000);
+    await orbit(ep, cx, cy, 1900, flyEnd / 1000);
     if (ep !== epoch) return;
 
     // 3. Explosion, alle direkt an die Arbeit
     badge.classList.remove('on');
     setHud('Building');
     await activate(STAGES[0], ep);
-    workers.forEach(w => { w.exploding = true; loop(w, ep); });
-    await wait(400);
+    workers.forEach(w => { w.exploding = true; setTimeout(() => loop(w, ep), rand(0, 350)); });
+    await wait(150);
 
     // 4. Von oben nach unten bauen
     for (let s = 0; s < STAGES.length; s++) {
       if (ep !== epoch) return;
-      if (s > 0) { setHud('Touring'); await smoothScroll(targetY(s), ep); await wait(250); }
+      if (s > 0) { setHud('Touring'); await smoothScroll(targetY(s), ep); await wait(80); }
       if (ep !== epoch) return;
       setHud('Building');
       await activate(STAGES[s], ep);
       await waitUntil(() => stageDone(STAGES[s]), ep);
-      await wait(450);
+      await wait(150);
     }
 
     // 5. Zurück nach oben und Feinschliff
@@ -869,7 +898,7 @@
       if (allDone(STAGES[s])) continue;
       setHud('Touring'); await smoothScroll(targetY(s), ep, 1.1);
       setHud('Polishing'); await waitUntil(() => allDone(STAGES[s]), ep);
-      await wait(300);
+      await wait(100);
     }
     setHud('Touring');
     await smoothScroll(0, ep, 1.2);
@@ -879,12 +908,18 @@
     finishAll();
     setHud('Fertig ✓');
     epoch++;
-    workers.forEach(w => { w.el.classList.remove('typing'); const a = Math.random() * 6.28; move(w, cx + Math.cos(a) * 70, cy + Math.sin(a) * 45, 800); });
-    await wait(900);
-    workers.forEach(w => { const [x, y] = offscreen(w); move(w, x, y, 1100); });
-    await wait(1400);
+    workers.forEach(w => { w.el.classList.remove('typing'); const a = Math.random() * 6.28, rr = rand(30, 110); setTimeout(() => move(w, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.7, 600), rand(0, 250)); });
+    await wait(650);
+    workers.forEach(w => setTimeout(() => { const [x, y] = offscreen(w); move(w, x, y, 800); }, rand(0, 400)));
+    await wait(1000);
     cleanup();
     markSeen();
+  }
+  async function startShow() {
+    const guard = setTimeout(() => { if (running) abortShow(); }, 120000);
+    try { await runShow(); }
+    catch (err) { console.error(err); epoch++; finishAll(); cleanup(); markSeen(); }
+    finally { clearTimeout(guard); }
   }
   const rebuild = startShow;
 
@@ -898,10 +933,11 @@
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; abortShow(); } });
 
-  if (reduce || (seenBefore() && !/[?&]show/.test(location.search))) {
+  if (reduce) {
     finishAll();
   } else {
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(startShow, 300));
+    const go = () => setTimeout(startShow, 300);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
   }
 
   // ---------- Scroll-Effekte ----------
