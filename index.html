@@ -51,7 +51,7 @@
   #prog { position: fixed; z-index: 31; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); transform-origin: 0 50%; transform: scaleX(0); }
 
   /* Tunnel */
-  #tunnel { position: relative; height: 1000vh; }
+  #tunnel { position: relative; height: 1500vh; }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
   #gl.on { opacity: 1; }
@@ -115,7 +115,7 @@
 
   @media (max-width: 760px) {
     nav .links a { margin-left: 16px; letter-spacing: .16em; }
-    #tunnel { height: 900vh; }
+    #tunnel { height: 1350vh; }
     .intro { top: auto; bottom: 16%; transform: none; right: 24px; }
     .intro p { font-size: 14px; margin-top: 18px; }
     .cap { left: 16px; right: 16px; width: auto; bottom: 8%; padding: 13px 15px; }
@@ -151,9 +151,10 @@
       <div class="cap"><small>01 / Identity</small><b>Identity &amp; Access</b><span>Entra ID, Conditional Access und MFA.</span></div>
       <div class="cap"><small>02 / Cloud</small><b>Cloud Workplace</b><span>Microsoft 365, Exchange Online und Intune.</span></div>
       <div class="cap"><small>03 / Security</small><b>Security</b><span>SPF, DKIM, DMARC und Zero Trust.</span></div>
-      <div class="cap"><small>04 / Lab</small><b>Lab</b><span>Eigener Tenant, eigene Domain, immer in Arbeit.</span></div>
+      <div class="cap"><small>04 / Automation</small><b>Automation</b><span>PowerShell und Graph API, damit Routine von allein läuft.</span></div>
+      <div class="cap"><small>05 / Lab</small><b>Lab</b><span>Eigener Tenant, eigene Domain, immer in Arbeit.</span></div>
 
-      <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="hint">scroll</div>
     </div>
   </section>
@@ -174,7 +175,7 @@
   </section>
 </main>
 
-<footer><span>© <span id="yr"></span> ceymi.de · made in Berlin · v19</span><span>three.js · GSAP · Lenis</span></footer>
+<footer><span>© <span id="yr"></span> ceymi.de · made in Berlin · v20</span><span>three.js · GSAP · Lenis</span></footer>
 
 <script src="fx.js"></script>
 <script>
@@ -250,6 +251,11 @@
   function pill(x, px, py, t, col) { sans(x, 12, 600); const w = x.measureText(t).width + 18; x.fillStyle = col + '33'; rr(x, px, py, w, 22, 11); x.fill(); x.fillStyle = col; x.fillText(t, px + 9, py + 15); return w; }
   function rr(x, px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
 
+  function list(title, sub, rows) {
+    const [c, x] = panel(title, sub);
+    rows.forEach(([a, b, col], i) => { const y = 78 + i * 46; sans(x, 15); x.fillStyle = TXT; x.fillText(a, 22, y); const w = (sans(x, 12, 600), x.measureText(b).width + 18); pill(x, SW - 22 - w, y - 16, b, col); x.fillStyle = TRACK; x.fillRect(16, y + 16, SW - 32, 1); });
+    return c;
+  }
   const KINDS = {
     signin() {
       const [c, x] = panel('Entra ID · Sign-in logs', 'last 24h');
@@ -346,6 +352,82 @@
       mono(x, 14); L.forEach(([t, col], i) => { x.fillStyle = col; x.fillText(t, 20, 70 + i * 26); });
       return c;
     },
+    defender() { return list('Defender XDR · Incidents', 'heute', [['Phishing-Mail blockiert', 'High', '#ff6b6b'], ['Verdächtige Anmeldung', 'Medium', GOLD], ['Malware in Anhang', 'Resolved', GREEN], ['Impossible travel', 'Medium', GOLD], ['Neues Gerät ohne MFA', 'Low', LBLUE]]); },
+    trace() { return list('Exchange · Message trace', 'letzte Stunde', [['newsletter@shop', 'Delivered', GREEN], ['rechnung@unbekannt', 'Quarantined', '#ff6b6b'], ['team@intern', 'Delivered', GREEN], ['noreply@bank-x', 'Failed DMARC', GOLD], ['kunde@partner', 'Delivered', GREEN]]); },
+    pim() {
+      const [c, x] = panel('Entra PIM · Rollen', 'just in time');
+      [['Global Administrator', 'Inaktiv', MUT], ['Exchange Administrator', 'Aktiv bis 14:00', GREEN], ['Intune Administrator', 'Berechtigt', LBLUE], ['Security Reader', 'Aktiv', GREEN]].forEach(([r, st, col], i) => {
+        const y = 62 + i * 58; x.fillStyle = TRACK; rr(x, 18, y, SW - 36, 48, 10); x.fill();
+        sans(x, 15, 600); x.fillStyle = TXT; x.fillText(r, 32, y + 22); sans(x, 12); x.fillStyle = col; x.fillText(st, 32, y + 39);
+        x.fillStyle = i === 0 ? BLUE : 'transparent'; rr(x, SW - 128, y + 10, 96, 28, 14); x.fill(); if (i === 0) { sans(x, 12, 600); x.fillStyle = '#fff'; x.fillText('Aktivieren', SW - 112, y + 29); }
+      });
+      return c;
+    },
+    autopilot() {
+      const [c, x] = panel('Windows Autopilot', 'Bereitstellung');
+      [['Geräte-Vorbereitung', 1], ['Geräte-Einrichtung', 1], ['Konto-Einrichtung', .64]].forEach(([t, v], i) => {
+        const y = 78 + i * 62; x.fillStyle = v === 1 ? GREEN : GOLD; x.beginPath(); x.arc(32, y - 5, 9, 0, 7); x.fill();
+        sans(x, 15, 600); x.fillStyle = TXT; x.fillText(t, 52, y); x.fillStyle = TRACK; rr(x, 52, y + 12, 420, 8, 4); x.fill(); x.fillStyle = v === 1 ? BLUE : GOLD; rr(x, 52, y + 12, 420 * v, 8, 4); x.fill();
+      });
+      mono(x, 12); x.fillStyle = MUT; x.fillText('Apps werden installiert · 7 von 11', 52, 290);
+      return c;
+    },
+    abm() { return list('Apple Business Manager', 'Geräte', [['MacBook Air', 'Intune', LBLUE], ['MacBook Pro', 'Intune', LBLUE], ['iPad (Kiosk)', 'Intune', LBLUE], ['iPhone 17', 'Intune', LBLUE], ['MacBook Air', 'Nicht zugewiesen', GOLD]]); },
+    sync() {
+      const [c, x] = panel('Entra Connect Sync', 'hybrid');
+      const cx = 120, cy = 180; x.lineWidth = 16; x.strokeStyle = TRACK; x.beginPath(); x.arc(cx, cy, 70, 0, 7); x.stroke();
+      x.strokeStyle = GREEN; x.beginPath(); x.arc(cx, cy, 70, -1.57, 4.71); x.stroke(); sans(x, 26, 700); x.fillStyle = TXT; x.textAlign = 'center'; x.fillText('OK', cx, cy + 9); x.textAlign = 'left';
+      [['Letzter Sync', 'vor 12 Min'], ['Benutzer', '1.284'], ['Gruppen', '212'], ['Fehler', '0']].forEach(([k, v], i) => { const y = 100 + i * 44; sans(x, 13); x.fillStyle = MUT; x.fillText(k, 240, y); sans(x, 18, 700); x.fillStyle = TXT; x.fillText(v, 240, y + 22); });
+      return c;
+    },
+    migration() {
+      const [c, x] = panel('Exchange Online · Migration', 'Batches');
+      [['Batch 01 · Verwaltung', 1], ['Batch 02 · Vertrieb', .86], ['Batch 03 · Technik', .42], ['Batch 04 · Shared', .08]].forEach(([t, v], i) => {
+        const y = 76 + i * 56; sans(x, 14, 600); x.fillStyle = TXT; x.fillText(t, 22, y); mono(x, 12); x.fillStyle = v === 1 ? GREEN : MUT; x.textAlign = 'right'; x.fillText(v === 1 ? 'Completed' : Math.round(v * 100) + '%', SW - 22, y); x.textAlign = 'left';
+        x.fillStyle = TRACK; rr(x, 22, y + 12, SW - 44, 8, 4); x.fill(); x.fillStyle = v === 1 ? GREEN : BLUE; rr(x, 22, y + 12, (SW - 44) * Math.max(v, .03), 8, 4); x.fill();
+      });
+      return c;
+    },
+    sharegate() {
+      const [c, x] = panel('Fileserver → SharePoint', 'Migration');
+      sans(x, 64, 800); x.fillStyle = TXT; x.fillText('74%', 22, 140); sans(x, 14); x.fillStyle = MUT; x.fillText('1,8 TB von 2,4 TB kopiert', 26, 168);
+      x.fillStyle = TRACK; rr(x, 22, 190, SW - 44, 14, 7); x.fill(); const g = x.createLinearGradient(22, 0, SW, 0); g.addColorStop(0, BLUE); g.addColorStop(1, GOLD); x.fillStyle = g; rr(x, 22, 190, (SW - 44) * .74, 14, 7); x.fill();
+      [['Dateien', '412.880'], ['Warnungen', '37'], ['Fehler', '2']].forEach(([k, v], i) => { sans(x, 12); x.fillStyle = MUT; x.fillText(k, 22 + i * 160, 250); sans(x, 20, 700); x.fillStyle = TXT; x.fillText(v, 22 + i * 160, 276); });
+      return c;
+    },
+    teams() {
+      const [c, x] = panel('Teams Admin · Meetings', '7 Tage');
+      x.strokeStyle = TRACK; x.lineWidth = 1; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(22, 80 + i * 50); x.lineTo(SW - 22, 80 + i * 50); x.stroke(); }
+      [[BLUE, 0], [GOLD, 2]].forEach(([col, o]) => { x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 6; i++) { const px = 30 + i * 75, py = 250 - 140 * (0.4 + 0.35 * Math.sin(i * 0.9 + o) * (o ? .6 : 1)); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); });
+      mono(x, 11); x.fillStyle = MUT; ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((d, i) => x.fillText(d, 24 + i * 75, 300));
+      return c;
+    },
+    dns() { return list('DNS · ceymi.de', 'Zone', [['MX', 'icloud.com', LBLUE], ['TXT', 'v=spf1 include:…', GREEN], ['TXT _dmarc', 'p=quarantine', GOLD], ['CNAME', 'github.io', LBLUE], ['TXT', 'MS=ms…', MUT]]); },
+    vault() {
+      const [c, x] = panel('Password Vault', 'self-hosted');
+      ['Microsoft 365 Admin', 'Firewall', 'WLAN Büro', 'Mail-Gateway', 'NAS'].forEach((t, i) => {
+        const y = 66 + i * 48; x.fillStyle = i % 2 ? BLUE : GOLD; rr(x, 22, y, 30, 30, 8); x.fill();
+        sans(x, 15, 600); x.fillStyle = TXT; x.fillText(t, 66, y + 14); mono(x, 13); x.fillStyle = MUT; x.fillText('••••••••••••', 66, y + 30);
+      });
+      return c;
+    },
+    backup() { return list('Backup Jobs', 'heute Nacht', [['M365 Postfächer', 'Erfolgreich', GREEN], ['SharePoint & OneDrive', 'Erfolgreich', GREEN], ['NAS Sync', 'Erfolgreich', GREEN], ['Server Images', 'Warnung', GOLD], ['Konfigurationen', 'Erfolgreich', GREEN]]); },
+    copilot() {
+      const [c, x] = panel('Microsoft 365 Copilot', 'Chat');
+      x.fillStyle = BLUE; rr(x, SW - 300, 60, 278, 40, 14); x.fill(); sans(x, 14); x.fillStyle = '#fff'; x.fillText('Fasse das Meeting kurz zusammen', SW - 286, 85);
+      x.fillStyle = TRACK; rr(x, 22, 116, 360, 150, 14); x.fill();
+      [300, 330, 260, 310, 180].forEach((w, i) => { x.fillStyle = i ? MUT : TXT; rr(x, 38, 136 + i * 25, w, 8, 4); x.fill(); });
+      x.fillStyle = GOLD; x.beginPath(); x.arc(SW - 50, 270, 14, 0, 7); x.fill();
+      return c;
+    },
+    purview() {
+      const [c, x] = panel('Purview · Sensitivity labels', 'Richtlinie');
+      [['Öffentlich', GREEN], ['Intern', LBLUE], ['Vertraulich', GOLD], ['Streng vertraulich', '#ff6b6b']].forEach(([t, col], i) => {
+        const y = 70 + i * 56; x.fillStyle = col; rr(x, 22, y, 8, 38, 4); x.fill(); sans(x, 17, 600); x.fillStyle = TXT; x.fillText(t, 44, y + 18); sans(x, 12); x.fillStyle = MUT; x.fillText(['ohne Schutz', 'Wasserzeichen', 'Verschlüsselt', 'Verschlüsselt · kein Weiterleiten'][i], 44, y + 35);
+      });
+      return c;
+    },
+    macos() { return list('macOS · Intune', 'Compliance', [['FileVault', 'An', GREEN], ['Firewall', 'An', GREEN], ['macOS Version', 'Aktuell', GREEN], ['Gatekeeper', 'An', GREEN], ['Platform SSO', 'Eingerichtet', LBLUE]]); },
     site1() {
       const [c, x] = panel('', '');
       x.fillStyle = TXT; sans(x, 14, 700); x.fillText('studio', 70, 26);
@@ -376,7 +458,7 @@
   };
   const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   function canvasTex(cnv) { const t = new T.CanvasTexture(cnv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = ANISO; return t; }
-  const kindNames = Object.keys(KINDS).filter(k => k !== 'lab');
+  const kindNames = Object.keys(KINDS);
   let texs = [];
   let texsDark = [];
   function buildTextures() {
@@ -400,6 +482,15 @@
   const plane = new T.PlaneGeometry(sw, sh);
   const tube = new T.Group(); scene.add(tube);
   const screens = [];
+  // Lichtschein hinter jedem Bildschirm (eine Instanz für alle)
+  function glowTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 38; x.filter = 'blur(14px)';
+    rr(x, 58, 52, 140, 88, 10); x.fill(); x.filter = 'none'; x.shadowBlur = 60; rr(x, 64, 58, 128, 76, 8); x.fill();
+    return canvasTex(c);
+  }
+  const GLOW_TEX = glowTex();
+  const glowGeo = new T.PlaneGeometry(sw * 1.85, sh * 1.85);
   function addScreen(map, a, y, bright) {
     const m = new T.Mesh(plane, new T.MeshBasicMaterial({ map, color: new T.Color(bright, bright, bright), fog: true }));
     m.position.set(Math.sin(a) * R, y, Math.cos(a) * R);
@@ -408,16 +499,19 @@
   }
 
   // Vier Bildschirme, die später nach vorne geholt werden
-  const PHI0 = 0.9, ORBIT = mob ? 2.0 : 2.3;
+  const PHI0 = 0.9, ORBIT = mob ? 2.6 : 3.0;
+  const NF = 5, gC = c => c + 0.6 * Math.sin(2 * Math.PI * NF * c) / (2 * Math.PI * NF);   // langsamer, wenn ein Bild vorne ist
   const FEAT = [
-    { map: imgTex('img-identity.webp', .45), t: .13 },
-    { map: imgTex('img-cloud.webp', .5), t: .38 },
-    { map: imgTex('img-security.webp', .55), t: .63 },
-    { map: null, t: .86 }
+    { map: imgTex('img-identity.webp', .45), canvas: null },
+    { map: imgTex('img-cloud.webp', .5), canvas: null },
+    { map: imgTex('img-security.webp', .55), canvas: null },
+    { map: imgTex('img-automation.webp', .5), canvas: null },
+    { map: imgTex('img-lab.webp', .5), canvas: null }
   ];
+  FEAT.forEach((f, i) => { f.t = (i + 0.5) / NF; f.v = 0; });
   const featSlots = new Set();
   FEAT.forEach(f => {
-    const phi = PHI0 + 0.6 + ORBIT * f.t;            // Kamerawinkel in diesem Moment
+    const phi = PHI0 + 0.6 + ORBIT * gC(f.t);            // Kamerawinkel in diesem Moment
     const wallA = phi + Math.PI;                       // Wand gegenüber
     let col = Math.round(wallA / (2 * Math.PI) * COLS) % COLS; if (col < 0) col += COLS;
     f.col = col; f.row = 0; featSlots.add(col + ':0');
@@ -425,7 +519,7 @@
   });
 
   let screenIdx = 0;
-  const imgPool = [imgTex('img-identity.webp'), imgTex('img-cloud.webp'), imgTex('img-security.webp'), imgTex('img-hero.webp', .4)];
+  const imgPool = [imgTex('img-identity.webp'), imgTex('img-cloud.webp'), imgTex('img-security.webp'), imgTex('img-hero.webp', .4), imgTex('img-automation.webp'), imgTex('img-lab.webp')];
   function buildTube() {
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (featSlots.has(c + ':' + r)) continue;
@@ -434,7 +528,7 @@
       const useImg = rnd() < 0.1;
       const map = useImg ? imgPool[Math.floor(rnd() * imgPool.length)] : null;
       const dark = rnd() < 0.12;
-      const bright = dark ? 0.7 + rnd() * 0.3 : 0.72 + rnd() * 0.28;
+      const bright = dark ? 0.75 + rnd() * 0.25 : 0.95 + rnd() * 0.2;
       const m = addScreen(map, a, y, bright);
       m.userData = { k: useImg ? -1 : screenIdx++ % kindNames.length, dark, b: bright, ph: rnd() * 6.28 };
       screens.push(m);
@@ -442,16 +536,32 @@
   }
   buildTube();
 
+  const glowMat = new T.MeshBasicMaterial({ map: GLOW_TEX, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: true });
+  const glows = new T.InstancedMesh(glowGeo, glowMat, screens.length);
+  const dummy = new T.Object3D(), gcol = new T.Color();
+  screens.forEach((m, i) => {
+    const a = Math.atan2(m.position.x, m.position.z);
+    dummy.position.set(Math.sin(a) * (R + 0.08), m.position.y, Math.cos(a) * (R + 0.08));
+    dummy.rotation.set(0, a + Math.PI, 0); dummy.updateMatrix(); glows.setMatrixAt(i, dummy.matrix);
+    glows.setColorAt(i, gcol.setRGB(0, 0, 0));
+    m.userData.g = m.userData.dark ? 0.16 : 0.26 + rnd() * 0.12;      // Grundleuchten
+    m.userData.fl = rnd() < 0.35;                                       // strahlt ab und zu auf
+    m.userData.sp = 0.25 + rnd() * 0.35;
+  });
+  glows.renderOrder = 5; scene.add(glows);
+
   FEAT.forEach(f => {
     const m = addScreen(f.map, f.a, Y0 + sh / 2, 1);
     m.userData.feat = true;
+    const gl2 = new T.Mesh(glowGeo, new T.MeshBasicMaterial({ map: GLOW_TEX, color: 0x6fa8ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+    gl2.position.z = -0.03; gl2.scale.set(1.15, 1.25, 1); m.add(gl2); f.glow = gl2;
     f.mesh = m; f.home = m.position.clone(); f.homeRot = m.rotation.y;
   });
 
   function applyTextures() {
     buildTextures();
     screens.forEach(m => { if (m.userData.k >= 0) { m.material.map = (m.userData.dark ? texsDark : texs)[m.userData.k]; m.material.needsUpdate = true; } });
-    theme(false); const lab = canvasTex(KINDS.lab()); FEAT[3].mesh.material.map = lab; FEAT[3].mesh.material.needsUpdate = true;
+    theme(false); FEAT.forEach(f => { if (f.canvas) { f.mesh.material.map = canvasTex(KINDS[f.canvas]()); f.mesh.material.needsUpdate = true; } });
     needRender = true;
   }
   applyTextures();
@@ -501,14 +611,14 @@
   refl.scale.y = -1; refl.renderOrder = 1; scene.add(refl);
 
   // ---------- Kamerafahrt (GSAP + ScrollTrigger) ----------
-  const S = { y: mob ? 47 : 46, r: 0, phi: PHI0 - 1.6, pitch: -Math.PI / 2, p: 0 };
+  const S = { c: 0, y: mob ? 47 : 46, r: 0, phi: PHI0 - 1.6, pitch: -Math.PI / 2, p: 0 };
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1.6 } });
   tl.to(S, { y: 8, phi: PHI0, duration: 8.5, ease: 'sine.inOut' }, 0)
     .to(S, { pitch: -1.2, duration: 2.2, ease: 'sine.in' }, 6.3)
     .to(S, { y: 1.75, r: mob ? 4.9 : 4.4, pitch: -0.13, phi: PHI0 + 0.6, duration: 2.1, ease: 'power2.inOut' }, 8.5)
-    .to(S, { phi: PHI0 + 0.6 + ORBIT, r: mob ? 4.4 : 3.9, y: 1.55, pitch: -0.1, duration: 3.6, ease: 'none' }, 10.6)
-    .to(S, { p: 1, duration: 14.2, ease: 'none' }, 0);
-  const C0 = 10.6 / 14.2;   // ab hier: Umkreisen
+    .to(S, { c: 1, r: mob ? 4.4 : 3.9, y: 1.55, pitch: -0.1, duration: 11.5, ease: 'none' }, 10.6)
+    .to(S, { p: 1, duration: 22.1, ease: 'none' }, 0);
+  const C0 = 10.6 / 22.1;   // ab hier: Umkreisen
 
   // ---------- Rendern ----------
   let visible = true, W = 0, H = 0;
@@ -534,7 +644,8 @@
     resize();
     const p = S.p;
 
-    // Kamera
+    // Kamera (beim Umkreisen über gC, damit sie bei jedem Bild kurz verweilt)
+    if (p >= C0 - 0.0001) S.phi = PHI0 + 0.6 + ORBIT * gC(S.c);
     const sway = Math.sin(time * 0.35) * 0.015;
     cam.position.set(Math.sin(S.phi) * S.r, S.y + sway * 4, Math.cos(S.phi) * S.r);
     cam.rotation.set(S.pitch + sway, S.phi, 0);
@@ -545,37 +656,48 @@
     // Bildschirme nach vorne holen
     const oc = clamp((p - C0) / (1 - C0), 0, 1);
     let active = -1;
+    const k = 1 - Math.exp(-(dt / 1000) * 3.2);
     FEAT.forEach((f, i) => {
-      const e = p < C0 ? 0 : bump(oc, f.t, 0.2);
-      const s = e * e * e * (e * (e * 6 - 15) + 10);
-      if (e > 0.5) active = i;
+      // Ziel: raus, stehen bleiben, zurück. Die Bewegung selbst läuft mit fester Geschwindigkeit.
+      const seg = oc * NF - i, goal = p < C0 ? 0 : (seg > 0.08 && seg < 0.92 ? 1 : 0);
+      f.v += (goal - f.v) * k;
+      const e = f.v, s = e * e * (3 - 2 * e);
+      if (goal > 0.5 && e > 0.35) active = i;
+      f.glow.material.opacity = s * 0.55;
       const ca = f.phi;
       const dx = Math.sin(ca), dz = Math.cos(ca), side = i % 2 ? -1 : 1;
-      const off = mob ? 0.35 : 1.55, fwd = mob ? 1.2 : 1.35, ty = mob ? 2.5 : 1.45;
+      const off = mob ? 0.35 : 1.2, fwd = mob ? 1.2 : 1.35, ty = mob ? 2.5 : 1.5;
       const tx = dx * fwd + dz * off * side, tz = dz * fwd - dx * off * side;
       f.mesh.position.set(f.home.x + (tx - f.home.x) * s, f.home.y + (ty - f.home.y) * s, f.home.z + (tz - f.home.z) * s);
       let ar = ca - f.homeRot; ar = Math.atan2(Math.sin(ar), Math.cos(ar));
       f.mesh.rotation.y = f.homeRot + ar * s;
-      const sc = 1 + s * (mob ? -0.5 : 0.05); f.mesh.scale.set(sc, sc, 1);
+      const sc = 1 + s * (mob ? -0.5 : -0.1); f.mesh.scale.set(sc, sc, 1);
     });
 
     // Leichtes Flimmern der Wände
-    for (let i = 0; i < screens.length; i += 3) { const m = screens[i], u = m.userData; const b = u.b * (0.94 + 0.06 * Math.sin(time * 0.8 + u.ph)); m.material.color.setRGB(b, b, b); }
+    // Bildschirme leuchten, einige strahlen immer wieder auf
+    for (let i = 0; i < screens.length; i++) {
+      const m = screens[i], u = m.userData;
+      const f = u.fl ? Math.pow(Math.max(0, Math.sin(time * u.sp + u.ph)), 10) : 0;
+      const b = u.b * (1 + f * 0.35); m.material.color.setRGB(b, b, b * 1.04);
+      const g = u.g + f * 0.75; glows.setColorAt(i, gcol.setRGB(g * 0.62, g * 0.8, g));
+    }
+    glows.instanceColor.needsUpdate = true;
 
-    beam.material.opacity = 0.2 * (1 - smooth(0.55, 0.7, p));
+    beam.material.opacity = 0.2 * (1 - smooth(0.36, 0.46, p));
     renderer.render(scene, cam);
 
     // Texte
-    intro.style.opacity = 1 - smooth(0.015, 0.07, p);
+    intro.style.opacity = 1 - smooth(0.01, 0.045, p);
     intro.style.transform = (mob ? '' : 'translateY(-46%) ') + 'translateY(' + (-p * 120) + 'px)';
     hint.style.opacity = 1 - smooth(0.0, 0.03, p);
-    const o = smooth(0.63, 0.67, p) * (1 - smooth(0.72, 0.75, p));
+    const o = smooth(0.4, 0.43, p) * (1 - smooth(0.465, 0.48, p));
     outro.style.opacity = o; outro.style.transform = 'translateY(' + (1 - o) * 20 + 'px)';
     if (active !== lastCap) {
       caps.forEach((c, i) => gsap.to(c, { opacity: i === active ? 1 : 0, y: i === active ? 0 : 16, duration: .45, ease: 'power2.out', overwrite: true }));
       lastCap = active;
     }
-    const stage = p < 0.6 ? 0 : active >= 0 ? active + 1 : p < C0 ? 0 : Math.min(4, 1 + Math.floor(oc * 4));
+    const stage = active + 1;
     rail.forEach((r, i) => r.classList.toggle('on', i === stage));
   });
 
