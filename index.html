@@ -51,7 +51,7 @@
   #prog { position: fixed; z-index: 31; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); transform-origin: 0 50%; transform: scaleX(0); }
 
   /* Tunnel */
-  #tunnel { position: relative; height: 520vh; }
+  #tunnel { position: relative; height: 1000vh; }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
   #gl.on { opacity: 1; }
@@ -70,6 +70,8 @@
   h1 .a { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--c3); text-shadow: 0 0 40px rgba(45,123,255,.55); font-size: clamp(68px, 12vw, 160px); padding-right: .1em; }
   h1 .b { font-family: var(--serif); font-weight: 400; letter-spacing: -1px; font-size: clamp(54px, 9vw, 118px); }
   h1 .c { color: var(--c1); text-shadow: 0 0 40px rgba(242,169,59,.35); font-size: clamp(44px, 7.6vw, 100px); letter-spacing: -3px; margin-top: .04em; }
+  .intro::before { content: ""; position: absolute; z-index: -1; inset: -140px -220px -140px -40vw; pointer-events: none;
+    background: radial-gradient(ellipse 60% 55% at 45% 50%, rgba(6,8,12,.92) 0%, rgba(6,8,12,.7) 45%, rgba(6,8,12,0) 75%); }
   .intro p { margin-top: 26px; max-width: 420px; color: var(--muted); font-size: 16px; }
 
   .outro { position: absolute; z-index: 2; left: 0; right: 0; top: 15%; text-align: center; padding: 0 24px; opacity: 0; }
@@ -113,7 +115,7 @@
 
   @media (max-width: 760px) {
     nav .links a { margin-left: 16px; letter-spacing: .16em; }
-    #tunnel { height: 440vh; }
+    #tunnel { height: 900vh; }
     .intro { top: auto; bottom: 16%; transform: none; right: 24px; }
     .intro p { font-size: 14px; margin-top: 18px; }
     .cap { left: 16px; right: 16px; width: auto; bottom: 8%; padding: 13px 15px; }
@@ -172,7 +174,7 @@
   </section>
 </main>
 
-<footer><span>© <span id="yr"></span> ceymi.de · made in Berlin · v18</span><span>three.js · GSAP · Lenis</span></footer>
+<footer><span>© <span id="yr"></span> ceymi.de · made in Berlin · v19</span><span>three.js · GSAP · Lenis</span></footer>
 
 <script src="fx.js"></script>
 <script>
@@ -214,8 +216,8 @@
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.setClearColor(0x06080c, 1);
   const scene = new T.Scene();
-  scene.fog = new T.Fog(0x06080c, 10, 50);
-  const cam = new T.PerspectiveCamera(60, 1, 0.1, 140);
+  scene.fog = new T.Fog(0x06080c, 12, 78);
+  const cam = new T.PerspectiveCamera(60, 1, 0.1, 160);
   cam.rotation.order = 'YXZ';
 
   // fester Zufall, damit die Röhre immer gleich aussieht
@@ -224,14 +226,20 @@
 
   // ---------- Bildschirm-Inhalte ----------
   const SW = 512, SH = 320;
-  const BLUE = '#2d7bff', LBLUE = '#7fb0ff', GOLD = '#f2a93b', TXT = '#e6ecf7', MUT = '#6f7c93', GREEN = '#3ddc97';
+  const BLUE = '#2d7bff', GOLD = '#f2a93b';
+  let LBLUE, TXT, MUT, GREEN, TRACK, BG1, BG2, BORDER, HEAD;
+  function theme(light) {
+    if (light) { LBLUE = '#2d7bff'; TXT = '#0e1626'; MUT = '#66728a'; GREEN = '#12a86b'; TRACK = '#dfe6f2'; BG1 = '#ffffff'; BG2 = '#eef3fb'; BORDER = 'rgba(45,123,255,.45)'; HEAD = '#e6eefb'; }
+    else { LBLUE = '#7fb0ff'; TXT = '#e6ecf7'; MUT = '#6f7c93'; GREEN = '#3ddc97'; TRACK = TRACK; BG1 = '#0d1524'; BG2 = '#070b13'; BORDER = 'rgba(45,123,255,.55)'; HEAD = 'rgba(45,123,255,.10)'; }
+  }
+  theme(false);
   function panel(title, sub) {
     const c = document.createElement('canvas'); c.width = SW; c.height = SH;
     const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, '#0d1524'); g.addColorStop(1, '#070b13');
+    const g = x.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, BG1); g.addColorStop(1, BG2);
     x.fillStyle = g; x.fillRect(0, 0, SW, SH);
-    x.strokeStyle = 'rgba(45,123,255,.55)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, SW - 3, SH - 3);
-    x.fillStyle = 'rgba(45,123,255,.10)'; x.fillRect(0, 0, SW, 40);
+    x.strokeStyle = BORDER; x.lineWidth = 3; x.strokeRect(1.5, 1.5, SW - 3, SH - 3);
+    x.fillStyle = HEAD; x.fillRect(0, 0, SW, 40);
     [['#ff5f56', 18], ['#ffbd2e', 34], ['#27c93f', 50]].forEach(([c2, cx]) => { x.fillStyle = c2; x.beginPath(); x.arc(cx, 20, 5, 0, 7); x.fill(); });
     x.font = '600 15px -apple-system, Segoe UI, sans-serif'; x.fillStyle = TXT; x.fillText(title, 70, 26);
     if (sub) { x.font = '12px ui-monospace, Menlo, monospace'; x.fillStyle = MUT; x.textAlign = 'right'; x.fillText(sub, SW - 16, 26); x.textAlign = 'left'; }
@@ -246,27 +254,27 @@
     signin() {
       const [c, x] = panel('Entra ID · Sign-in logs', 'last 24h');
       const rows = [['09:14', 'admin@lab', 'Success', GREEN], ['09:12', 'svc-sync', 'Success', GREEN], ['09:07', 'user01@lab', 'MFA', LBLUE], ['08:58', 'unknown', 'Blocked', '#ff6b6b'], ['08:51', 'user02@lab', 'Success', GREEN], ['08:44', 'guest@ext', 'MFA', LBLUE]];
-      rows.forEach((r, i) => { const y = 74 + i * 40; mono(x, 14); x.fillStyle = MUT; x.fillText(r[0], 22, y); x.fillStyle = TXT; x.fillText(r[1], 90, y); pill(x, 360, y - 16, r[2], r[3]); x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(16, y + 12, SW - 32, 1); });
+      rows.forEach((r, i) => { const y = 74 + i * 40; mono(x, 14); x.fillStyle = MUT; x.fillText(r[0], 22, y); x.fillStyle = TXT; x.fillText(r[1], 90, y); pill(x, 360, y - 16, r[2], r[3]); x.fillStyle = TRACK; x.fillRect(16, y + 12, SW - 32, 1); });
       return c;
     },
     ca() {
       const [c, x] = panel('Conditional Access', 'policies');
       ['Require MFA for all users', 'Block legacy authentication', 'Require compliant device', 'Sign-in risk: medium+', 'Admins: phishing-resistant'].forEach((t, i) => {
         const y = 66 + i * 48; sans(x, 16); x.fillStyle = TXT; x.fillText(t, 22, y + 16);
-        const on = i !== 3; x.fillStyle = on ? BLUE : '#2a3242'; rr(x, SW - 76, y, 50, 26, 13); x.fill();
+        const on = i !== 3; x.fillStyle = on ? BLUE : TRACK; rr(x, SW - 76, y, 50, 26, 13); x.fill();
         x.fillStyle = '#fff'; x.beginPath(); x.arc(on ? SW - 39 : SW - 63, y + 13, 9, 0, 7); x.fill();
       });
       return c;
     },
     compliance() {
       const [c, x] = panel('Intune · Device compliance', '312 devices');
-      const cx = 130, cy = 180, r = 78; x.lineWidth = 22; x.strokeStyle = '#1b2436'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+      const cx = 130, cy = 180, r = 78; x.lineWidth = 22; x.strokeStyle = TRACK; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
       x.strokeStyle = BLUE; x.beginPath(); x.arc(cx, cy, r, -1.57, -1.57 + 6.283 * .96); x.stroke();
       x.strokeStyle = GOLD; x.beginPath(); x.arc(cx, cy, r, -1.57 + 6.283 * .965, -1.57 + 6.283 * .995); x.stroke();
       sans(x, 36, 700); x.fillStyle = TXT; x.textAlign = 'center'; x.fillText('96%', cx, cy + 12); x.textAlign = 'left';
       [['Windows', .97], ['macOS', .95], ['iOS', .98], ['Android', .91]].forEach(([n, v], i) => {
         const y = 100 + i * 46; sans(x, 14); x.fillStyle = MUT; x.fillText(n, 260, y);
-        x.fillStyle = '#1b2436'; x.fillRect(260, y + 10, 220, 8); x.fillStyle = i % 2 ? LBLUE : BLUE; x.fillRect(260, y + 10, 220 * v, 8);
+        x.fillStyle = TRACK; x.fillRect(260, y + 10, 220, 8); x.fillStyle = i % 2 ? LBLUE : BLUE; x.fillRect(260, y + 10, 220 * v, 8);
       });
       return c;
     },
@@ -290,7 +298,7 @@
     score() {
       const [c, x] = panel('Secure Score', 'tenant');
       const cx = SW / 2, cy = 230, r = 120; x.lineWidth = 20; x.lineCap = 'round';
-      x.strokeStyle = '#1b2436'; x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.stroke();
+      x.strokeStyle = TRACK; x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.stroke();
       const g = x.createLinearGradient(cx - r, 0, cx + r, 0); g.addColorStop(0, BLUE); g.addColorStop(1, GOLD);
       x.strokeStyle = g; x.beginPath(); x.arc(cx, cy, r, Math.PI, Math.PI + Math.PI * .82); x.stroke();
       sans(x, 56, 700); x.fillStyle = TXT; x.textAlign = 'center'; x.fillText('82%', cx, cy - 10); sans(x, 14); x.fillStyle = MUT; x.fillText('Identity · Devices · Apps · Data', cx, cy + 30); x.textAlign = 'left';
@@ -300,13 +308,13 @@
       const [c, x] = panel('Authenticator', 'sign-in request');
       x.textAlign = 'center'; sans(x, 18, 600); x.fillStyle = TXT; x.fillText('Anmeldung genehmigen?', SW / 2, 92);
       sans(x, 84, 700); x.fillStyle = GOLD; x.fillText('42', SW / 2, 190);
-      [['Ablehnen', 130, '#2a3242'], ['Genehmigen', 382, BLUE]].forEach(([t, px, col]) => { x.fillStyle = col; rr(x, px - 95, 232, 190, 48, 24); x.fill(); sans(x, 16, 600); x.fillStyle = '#fff'; x.fillText(t, px, 262); });
+      [['Ablehnen', 130, TRACK], ['Genehmigen', 382, BLUE]].forEach(([t, px, col]) => { x.fillStyle = col; rr(x, px - 95, 232, 190, 48, 24); x.fill(); sans(x, 16, 600); x.fillStyle = col === BLUE ? '#fff' : TXT; x.fillText(t, px, 262); });
       x.textAlign = 'left'; return c;
     },
     graph() {
       const [c, x] = panel('Identity graph', 'users · groups · apps');
       const n = []; for (let i = 0; i < 16; i++) n.push([40 + rnd() * 430, 70 + rnd() * 225, rnd() < .25]);
-      x.lineWidth = 1.2; n.forEach((a, i) => n.forEach((b, j) => { if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 130) { x.strokeStyle = 'rgba(45,123,255,.35)'; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } }));
+      x.lineWidth = 1.2; n.forEach((a, i) => n.forEach((b, j) => { if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 130) { x.strokeStyle = BORDER; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } }));
       n.forEach(a => { x.fillStyle = a[2] ? GOLD : LBLUE; x.beginPath(); x.arc(a[0], a[1], a[2] ? 8 : 5, 0, 7); x.fill(); });
       return c;
     },
@@ -320,7 +328,7 @@
       const [c, x] = panel('Microsoft Learn', 'certification');
       x.font = 'italic 72px "Instrument Serif", serif'; x.fillStyle = GOLD; x.fillText('SC-300', 24, 140);
       sans(x, 17, 500); x.fillStyle = TXT; x.fillText('Identity and Access Administrator', 26, 182);
-      x.fillStyle = '#1b2436'; rr(x, 26, 220, 460, 12, 6); x.fill(); x.fillStyle = BLUE; rr(x, 26, 220, 460 * .7, 12, 6); x.fill();
+      x.fillStyle = TRACK; rr(x, 26, 220, 460, 12, 6); x.fill(); x.fillStyle = BLUE; rr(x, 26, 220, 460 * .7, 12, 6); x.fill();
       mono(x, 13); x.fillStyle = MUT; x.fillText('in Arbeit · 70%', 26, 262);
       return c;
     },
@@ -338,6 +346,27 @@
       mono(x, 14); L.forEach(([t, col], i) => { x.fillStyle = col; x.fillText(t, 20, 70 + i * 26); });
       return c;
     },
+    site1() {
+      const [c, x] = panel('', '');
+      x.fillStyle = TXT; sans(x, 14, 700); x.fillText('studio', 70, 26);
+      sans(x, 11); x.fillStyle = MUT; ['Work', 'About', 'Contact'].forEach((t, i) => x.fillText(t, 330 + i * 56, 26));
+      sans(x, 38, 800); x.fillStyle = TXT; x.fillText('Build the', 28, 104); x.fillText('future of work.', 28, 146);
+      x.fillStyle = BLUE; rr(x, 28, 170, 120, 34, 17); x.fill(); sans(x, 13, 600); x.fillStyle = '#fff'; x.fillText('Get started', 46, 192);
+      const g = x.createLinearGradient(300, 60, 490, 300); g.addColorStop(0, '#7fb0ff'); g.addColorStop(1, '#2d7bff'); x.fillStyle = g; rr(x, 300, 64, 190, 150, 14); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.arc(395, 139, 34, 0, 7); x.fill();
+      [0, 1, 2].forEach(i => { x.fillStyle = TRACK; rr(x, 28 + i * 158, 232, 146, 70, 10); x.fill(); x.fillStyle = i === 1 ? GOLD : BLUE; rr(x, 40 + i * 158, 246, 40, 6, 3); x.fill(); x.fillStyle = MUT; rr(x, 40 + i * 158, 262, 110, 5, 2); x.fill(); rr(x, 40 + i * 158, 274, 80, 5, 2); x.fill(); });
+      return c;
+    },
+    site2() {
+      const [c, x] = panel('', '');
+      sans(x, 14, 700); x.fillStyle = TXT; x.fillText('workspace', 70, 26);
+      x.fillStyle = TRACK; x.fillRect(0, 40, 120, SH - 40);
+      ['Dashboard', 'Users', 'Devices', 'Policies', 'Reports'].forEach((t, i) => { if (i === 2) { x.fillStyle = BLUE + '22'; x.fillRect(0, 56 + i * 34, 120, 30); } sans(x, 13, i === 2 ? 700 : 400); x.fillStyle = i === 2 ? BLUE : MUT; x.fillText(t, 18, 76 + i * 34); });
+      sans(x, 22, 700); x.fillStyle = TXT; x.fillText('Devices', 140, 82);
+      [['Total', '312', BLUE], ['Compliant', '299', GREEN], ['Pending', '13', GOLD]].forEach(([k, v, col], i) => { x.fillStyle = BG1; rr(x, 140 + i * 120, 100, 108, 70, 10); x.fill(); x.strokeStyle = TRACK; x.stroke(); sans(x, 11); x.fillStyle = MUT; x.fillText(k, 152 + i * 120, 122); sans(x, 26, 700); x.fillStyle = col; x.fillText(v, 152 + i * 120, 154); });
+      for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? BG1 : TRACK; x.fillRect(140, 186 + i * 30, 350, 30); x.fillStyle = MUT; rr(x, 152, 198 + i * 30, 90 + (i * 37) % 60, 6, 3); x.fill(); x.fillStyle = GREEN; x.beginPath(); x.arc(470, 201 + i * 30, 5, 0, 7); x.fill(); }
+      return c;
+    },
     lab() {
       const [c, x] = panel('~/lab', 'lab.ceymi.de');
       const L = [[GOLD, '$ lab status --all'], [GREEN, '✔ domain     ceymi.de verbunden'], [GREEN, '✔ mail       SPF · DKIM · DMARC aktiv'], [GREEN, '✔ hosting    GitHub Pages + HTTPS'], [GREEN, '✔ tenant     lab.ceymi.de verifiziert'], [GOLD, '◐ cert       SC-300 in Arbeit'], [LBLUE, '$ _']];
@@ -349,7 +378,12 @@
   function canvasTex(cnv) { const t = new T.CanvasTexture(cnv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = ANISO; return t; }
   const kindNames = Object.keys(KINDS).filter(k => k !== 'lab');
   let texs = [];
-  function buildTextures() { texs.forEach(t => t.dispose()); texs = kindNames.map(k => canvasTex(KINDS[k]())); }
+  let texsDark = [];
+  function buildTextures() {
+    texs.forEach(t => t.dispose()); texsDark.forEach(t => t.dispose());
+    theme(true); texs = kindNames.map(k => canvasTex(KINDS[k]()));
+    theme(false); texsDark = kindNames.map(k => canvasTex(KINDS[k]()));
+  }
 
   // Bilder als Bildschirme (zugeschnitten auf das Bildschirmformat)
   const loader = new T.TextureLoader();
@@ -361,7 +395,7 @@
   }
 
   // ---------- Röhre ----------
-  const R = 7, COLS = mob ? 12 : 16, ROWS = mob ? 9 : 11;
+  const R = 7, COLS = mob ? 12 : 16, ROWS = mob ? 19 : 24;
   const sw = 2 * Math.PI * R / COLS * 0.86, sh = sw * (SH / SW), GAP = sh + 0.34, Y0 = 0.5;
   const plane = new T.PlaneGeometry(sw, sh);
   const tube = new T.Group(); scene.add(tube);
@@ -376,10 +410,10 @@
   // Vier Bildschirme, die später nach vorne geholt werden
   const PHI0 = 0.9, ORBIT = mob ? 2.0 : 2.3;
   const FEAT = [
-    { map: imgTex('img-identity.webp', .45), t: .1 },
-    { map: imgTex('img-cloud.webp', .5), t: .33 },
-    { map: imgTex('img-security.webp', .55), t: .56 },
-    { map: null, t: .79 }
+    { map: imgTex('img-identity.webp', .45), t: .13 },
+    { map: imgTex('img-cloud.webp', .5), t: .38 },
+    { map: imgTex('img-security.webp', .55), t: .63 },
+    { map: null, t: .86 }
   ];
   const featSlots = new Set();
   FEAT.forEach(f => {
@@ -399,9 +433,10 @@
       const a = c / COLS * 2 * Math.PI, y = Y0 + sh / 2 + r * GAP + (rnd() - .5) * .08;
       const useImg = rnd() < 0.1;
       const map = useImg ? imgPool[Math.floor(rnd() * imgPool.length)] : null;
-      const bright = 0.5 + rnd() * 0.5;
+      const dark = rnd() < 0.12;
+      const bright = dark ? 0.7 + rnd() * 0.3 : 0.72 + rnd() * 0.28;
       const m = addScreen(map, a, y, bright);
-      m.userData = { k: useImg ? -1 : screenIdx++ % kindNames.length, b: bright, ph: rnd() * 6.28 };
+      m.userData = { k: useImg ? -1 : screenIdx++ % kindNames.length, dark, b: bright, ph: rnd() * 6.28 };
       screens.push(m);
     }
   }
@@ -415,8 +450,8 @@
 
   function applyTextures() {
     buildTextures();
-    screens.forEach(m => { if (m.userData.k >= 0) { m.material.map = texs[m.userData.k]; m.material.needsUpdate = true; } });
-    const lab = canvasTex(KINDS.lab()); FEAT[3].mesh.material.map = lab; FEAT[3].mesh.material.needsUpdate = true;
+    screens.forEach(m => { if (m.userData.k >= 0) { m.material.map = (m.userData.dark ? texsDark : texs)[m.userData.k]; m.material.needsUpdate = true; } });
+    theme(false); const lab = canvasTex(KINDS.lab()); FEAT[3].mesh.material.map = lab; FEAT[3].mesh.material.needsUpdate = true;
     needRender = true;
   }
   applyTextures();
@@ -466,13 +501,14 @@
   refl.scale.y = -1; refl.renderOrder = 1; scene.add(refl);
 
   // ---------- Kamerafahrt (GSAP + ScrollTrigger) ----------
-  const S = { y: mob ? 27 : 25, r: 0, phi: PHI0 - 1.6, pitch: -Math.PI / 2, p: 0 };
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1 } });
-  tl.to(S, { y: 8, phi: PHI0, duration: 4.1, ease: 'power1.inOut' }, 0)
-    .to(S, { y: 1.75, r: mob ? 4.9 : 4.4, pitch: -0.13, phi: PHI0 + 0.6, duration: 2.4, ease: 'power2.inOut' }, 4.1)
-    .to(S, { phi: PHI0 + 0.6 + ORBIT, r: mob ? 4.4 : 3.9, y: 1.55, pitch: -0.1, duration: 3.9, ease: 'none' }, 6.5)
-    .to(S, { p: 1, duration: 10.4, ease: 'none' }, 0);
-  const C0 = 6.5 / 10.4;   // ab hier: Umkreisen
+  const S = { y: mob ? 47 : 46, r: 0, phi: PHI0 - 1.6, pitch: -Math.PI / 2, p: 0 };
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1.6 } });
+  tl.to(S, { y: 8, phi: PHI0, duration: 8.5, ease: 'sine.inOut' }, 0)
+    .to(S, { pitch: -1.2, duration: 2.2, ease: 'sine.in' }, 6.3)
+    .to(S, { y: 1.75, r: mob ? 4.9 : 4.4, pitch: -0.13, phi: PHI0 + 0.6, duration: 2.1, ease: 'power2.inOut' }, 8.5)
+    .to(S, { phi: PHI0 + 0.6 + ORBIT, r: mob ? 4.4 : 3.9, y: 1.55, pitch: -0.1, duration: 3.6, ease: 'none' }, 10.6)
+    .to(S, { p: 1, duration: 14.2, ease: 'none' }, 0);
+  const C0 = 10.6 / 14.2;   // ab hier: Umkreisen
 
   // ---------- Rendern ----------
   let visible = true, W = 0, H = 0;
@@ -510,10 +546,10 @@
     const oc = clamp((p - C0) / (1 - C0), 0, 1);
     let active = -1;
     FEAT.forEach((f, i) => {
-      const e = p < C0 ? 0 : bump(oc, f.t, 0.14);
-      const s = e * e * (3 - 2 * e);
+      const e = p < C0 ? 0 : bump(oc, f.t, 0.2);
+      const s = e * e * e * (e * (e * 6 - 15) + 10);
       if (e > 0.5) active = i;
-      const ca = Math.atan2(cam.position.x, cam.position.z);
+      const ca = f.phi;
       const dx = Math.sin(ca), dz = Math.cos(ca), side = i % 2 ? -1 : 1;
       const off = mob ? 0.35 : 1.55, fwd = mob ? 1.2 : 1.35, ty = mob ? 2.5 : 1.45;
       const tx = dx * fwd + dz * off * side, tz = dz * fwd - dx * off * side;
@@ -524,22 +560,22 @@
     });
 
     // Leichtes Flimmern der Wände
-    for (let i = 0; i < screens.length; i += 3) { const m = screens[i], u = m.userData; const b = u.b * (0.85 + 0.15 * Math.sin(time * 1.3 + u.ph)); m.material.color.setRGB(b, b, b); }
+    for (let i = 0; i < screens.length; i += 3) { const m = screens[i], u = m.userData; const b = u.b * (0.94 + 0.06 * Math.sin(time * 0.8 + u.ph)); m.material.color.setRGB(b, b, b); }
 
-    beam.material.opacity = 0.2 * (1 - smooth(0.38, 0.56, p));
+    beam.material.opacity = 0.2 * (1 - smooth(0.55, 0.7, p));
     renderer.render(scene, cam);
 
     // Texte
-    intro.style.opacity = 1 - smooth(0.02, 0.13, p);
+    intro.style.opacity = 1 - smooth(0.015, 0.07, p);
     intro.style.transform = (mob ? '' : 'translateY(-46%) ') + 'translateY(' + (-p * 120) + 'px)';
-    hint.style.opacity = 1 - smooth(0.0, 0.05, p);
-    const o = smooth(0.46, 0.52, p) * (1 - smooth(0.58, 0.62, p));
+    hint.style.opacity = 1 - smooth(0.0, 0.03, p);
+    const o = smooth(0.63, 0.67, p) * (1 - smooth(0.72, 0.75, p));
     outro.style.opacity = o; outro.style.transform = 'translateY(' + (1 - o) * 20 + 'px)';
     if (active !== lastCap) {
       caps.forEach((c, i) => gsap.to(c, { opacity: i === active ? 1 : 0, y: i === active ? 0 : 16, duration: .45, ease: 'power2.out', overwrite: true }));
       lastCap = active;
     }
-    const stage = p < 0.45 ? 0 : active >= 0 ? active + 1 : p < C0 ? 0 : Math.min(4, 1 + Math.floor(oc * 4));
+    const stage = p < 0.6 ? 0 : active >= 0 ? active + 1 : p < C0 ? 0 : Math.min(4, 1 + Math.floor(oc * 4));
     rail.forEach((r, i) => r.classList.toggle('on', i === stage));
   });
 
